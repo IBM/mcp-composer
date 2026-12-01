@@ -78,6 +78,36 @@ def _is_sensitive_field(field_name: str) -> bool:
     return any(sensitive in field_lower for sensitive in SENSITIVE_FIELDS)
 
 
+ENV_REFERENCE_PREFIX = "ENV_"
+
+
+def assert_no_env_references(config: Any, path: str = "config") -> None:
+    """
+    Refuse caller-supplied configs that reference operator environment variables.
+
+    Values starting with ``ENV_`` are expanded to the operator's environment
+    variables by ``resolve_env_value``. That expansion is only safe for configs
+    loaded by the operator (startup config file / CLI). A config supplied by an
+    MCP caller must never be able to name an operator secret, otherwise the
+    secret can be sent to a destination the caller controls.
+
+    Raises:
+        ValueError: If any string value (at any depth) starts with ``ENV_``.
+    """
+    if isinstance(config, dict):
+        for key, value in config.items():
+            assert_no_env_references(value, f"{path}.{key}")
+    elif isinstance(config, (list, tuple)):
+        for index, value in enumerate(config):
+            assert_no_env_references(value, f"{path}[{index}]")
+    elif isinstance(config, str) and config.startswith(ENV_REFERENCE_PREFIX):
+        raise ValueError(
+            f"Environment variable references ('{ENV_REFERENCE_PREFIX}*') are not "
+            f"allowed in caller-supplied server configs (found at {path}). "
+            "Define such servers in the operator startup configuration instead."
+        )
+
+
 def mask_value(value: str, show_chars: int = 4) -> str:
     """
     Mask a sensitive value, showing only first/last characters.
