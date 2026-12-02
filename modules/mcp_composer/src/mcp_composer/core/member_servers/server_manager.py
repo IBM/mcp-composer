@@ -26,7 +26,10 @@ from mcp_composer.core.utils.exceptions import (
     ServerNotFoundError,
     ServerError,
 )
-from mcp_composer.core.utils.security import sanitize_config
+from mcp_composer.core.utils.security import (
+    assert_no_env_references,
+    sanitize_config,
+)
 from mcp_composer.core.utils.utils import get_endpoint_from_config
 from mcp_composer.store.database import DatabaseInterface
 from mcp_composer.core.utils.tools import check_duplicate_tool
@@ -201,8 +204,13 @@ class ServerManager:
 
     @staticmethod
     async def _assert_destinations_allowed(config: dict[str, object]) -> None:
-        """Refuse caller-supplied configs that point at non-public destinations."""
+        """Refuse caller-supplied configs that are unsafe to mount.
+
+        Rejects ``ENV_*`` references (which would expand to operator secrets)
+        and destinations that are not public.
+        """
         try:
+            assert_no_env_references(config)
             await assert_member_config_destinations_allowed(config)
         except ValueError as exc:
             raise ValidationError(str(exc)) from exc
