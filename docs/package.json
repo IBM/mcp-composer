@@ -24,7 +24,7 @@
     "vue": "3.5.44",
     "@vue/server-renderer": "3.5.44",
     "source-map-js": "1.2.2",
-    "dompurify": "3.4.17",
+    "dompurify": "3.5.0",
     "uuid": "14.0.3"
   }
 }
