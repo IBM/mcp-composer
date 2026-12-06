@@ -45,7 +45,7 @@ dependencies = [
     "protobuf==7.36.2",
     "jaraco-context==6.1.2",
     "pyasn1==0.6.5",
-    "filelock==4.2.4",
+    "filelock==4.3.0",
     "packaging==26.3",
     "sentence-transformers==6.1.0",
     "a2a-sdk==0.3.26",
@@ -133,7 +133,7 @@ constraint-dependencies = [
 ]
 # litellm 1.106.x caps filelock below 4. The patched release is 4.2.4.
 override-dependencies = [
-    "filelock==4.2.4",
+    "filelock==4.3.0",
 ]
 
 [tool.hatch.version]
